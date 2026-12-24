@@ -574,8 +574,11 @@ static bool loadAllElfObjects() {
 
             bool critical;
             if (!loadProg(progPath.c_str(), &critical)) {
-                if (critical) success = false;
-                ALOGE("Failed to load object: %s", progPath.c_str());
+                // OpenFDE does not use vendor BPF programs. Older host kernels
+                // (e.g. Ubuntu 22.04 5.15) reject filterPowerSupplyEvents.o with
+                // ENOSPC in BPF verifier; failing here triggers exit(121) and
+                // bpfloader reboot_on_failure shutdown. Keep it non-fatal.
+                ALOGW("Vendor BPF object failed to load (non-fatal, continuing): %s", progPath.c_str());
             }
         }
         closedir(dir);
